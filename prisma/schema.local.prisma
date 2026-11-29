@@ -1,0 +1,60 @@
+// ReviewPilot — LOCAL development schema (SQLite).
+// Identical models to schema.prisma; only the provider differs.
+// Local:  npx prisma generate --schema prisma/schema.local.prisma
+//         npx prisma db push  --schema prisma/schema.local.prisma
+//         (uses DATABASE_URL=file:./dev.db)
+// Deploy: use prisma/schema.prisma (MySQL / TiDB) — no changes needed.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  reviews   Review[]
+}
+
+model Review {
+  id          String    @id @default(cuid())
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  prTitle     String?
+  prAuthor    String?
+  prUrl       String?
+  repo        String?
+  score       Int
+  verdict     String // approve | comment | request_changes
+  summary     String
+  filesCount  Int       @default(0)
+  linesAdded  Int       @default(0)
+  durationMs  Int       @default(0)
+  createdAt   DateTime  @default(now())
+  findings    Finding[]
+
+  @@index([userId, createdAt])
+}
+
+model Finding {
+  id         String @id @default(cuid())
+  reviewId   String
+  review     Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  ruleId     String
+  agent      String // security | correctness | performance | quality
+  severity   String // critical | high | medium | low
+  file       String
+  line       Int
+  message    String
+  suggestion String
+  code       String
+
+  @@index([reviewId])
+}
