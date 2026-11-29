@@ -483,6 +483,12 @@ function astRules(file: FileDiff): Finding[] {
       case "ConditionalExpression":
       case "SwitchCase":
       case "CatchClause":
+        // NOTE: this case shares its body with IfStatement /
+        // ConditionalExpression / SwitchCase above, so the COR003 check
+        // must be gated on node.type — otherwise every `if` would be
+        // flagged as an empty catch. (A second, separate CatchClause
+        // case further down was unreachable dead code and is removed.)
+        if (node.type === "CatchClause" && !node.body?.body?.length) push("COR003", node);
         blockDepth++;
         maxBlockDepth = Math.max(maxBlockDepth, blockDepth);
         if (fnStack.length) {
@@ -566,9 +572,6 @@ function astRules(file: FileDiff): Finding[] {
         break;
       case "JSXAttribute":
         if (node.name?.name === "dangerouslySetInnerHTML") push("SEC003", node);
-        break;
-      case "CatchClause":
-        if (!node.body?.body?.length) push("COR003", node);
         break;
       case "AwaitExpression":
         if (inLoop()) push("PER001", node);
