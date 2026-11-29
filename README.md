@@ -7,7 +7,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-5-2D3748)](https://www.prisma.io/)
 
-**Live demo:** _(URL added after deployment — see Deployment)_
+**Live demo:** https://reviewpilot-j8fn.onrender.com
 
 ## What it does
 
